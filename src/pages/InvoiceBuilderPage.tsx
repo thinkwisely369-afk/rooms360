@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { Plus, Trash2, Upload, FileDown, MessageCircle, ImageIcon, ClipboardList, Eye } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Plus, Trash2, Upload, FileDown, MessageCircle, ImageIcon, ClipboardList, Eye, UtensilsCrossed } from 'lucide-react';
 import { toast } from 'sonner';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -55,6 +56,13 @@ export default function InvoiceBuilderPage() {
     queryKey: ['reservations'],
     queryFn: async () => (await api.get('/reservations')).data,
   });
+
+  const { data: mealPlans = [] } = useQuery<{ id: string; name: string; description: string | null; price: number }[]>({
+    queryKey: ['meal-plans'],
+    queryFn: async () => (await api.get('/meal-plans')).data,
+  });
+
+  const [mealPickerOpen, setMealPickerOpen] = useState(false);
 
   // Hotel info — seeded from the registered hotel profile
   const [hotelName, setHotelName] = useState(user?.hotelName ?? '');
@@ -115,6 +123,11 @@ export default function InvoiceBuilderPage() {
   };
   const removeLine = (id: string) => setLines(prev => prev.filter(l => l.id !== id));
   const addLine = (category: LineCategory) => setLines(prev => [...prev, newLine(category)]);
+
+  const addMealFromPlan = (plan: { name: string; description: string | null; price: number }) => {
+    setLines(prev => [...prev, newLine('meal', plan.name + (plan.description ? ` (${plan.description})` : ''), plan.price)]);
+    setMealPickerOpen(false);
+  };
 
   const loadFromReservation = (reservationId: string) => {
     const res = reservations.find((r: any) => r.id === reservationId);
@@ -490,7 +503,7 @@ export default function InvoiceBuilderPage() {
                 <Button size="sm" variant="outline" onClick={() => addLine('room')}>
                   <Plus className="h-3.5 w-3.5 mr-1" /> Room
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => addLine('meal')}>
+                <Button size="sm" variant="outline" onClick={() => setMealPickerOpen(true)}>
                   <Plus className="h-3.5 w-3.5 mr-1" /> Meal
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => addLine('addon')}>
@@ -662,6 +675,61 @@ export default function InvoiceBuilderPage() {
           </Card>
         </div>
       </div>
+
+      {/* Meal Plan Picker Dialog */}
+      <Dialog open={mealPickerOpen} onOpenChange={setMealPickerOpen}>
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UtensilsCrossed className="h-4 w-4" /> Add Meal Charge
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-1">
+            {mealPlans.length > 0 ? (
+              <>
+                <p className="text-sm text-muted-foreground">Select a meal plan to add as a charge line:</p>
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  {mealPlans.map(plan => (
+                    <button
+                      key={plan.id}
+                      onClick={() => addMealFromPlan(plan)}
+                      className="w-full text-left p-3 rounded-lg border hover:bg-accent hover:border-primary transition-colors flex items-center justify-between gap-3 group"
+                    >
+                      <div>
+                        <p className="font-medium text-sm">{plan.name}</p>
+                        {plan.description && (
+                          <p className="text-xs text-muted-foreground mt-0.5">{plan.description}</p>
+                        )}
+                      </div>
+                      <span className="text-sm font-semibold shrink-0">LKR {plan.price.toFixed(2)}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="border-t pt-3">
+                  <button
+                    onClick={() => { addLine('meal'); setMealPickerOpen(false); }}
+                    className="w-full text-left p-3 rounded-lg border border-dashed hover:bg-accent transition-colors flex items-center gap-2 text-sm text-muted-foreground"
+                  >
+                    <Plus className="h-4 w-4" /> Add custom meal charge
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="text-center py-6 text-muted-foreground">
+                <UtensilsCrossed className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                <p className="text-sm font-medium">No meal plans configured</p>
+                <p className="text-xs mt-1">Go to Meal Plans to add packages, or add a custom charge below.</p>
+                <Button
+                  className="mt-4"
+                  onClick={() => { addLine('meal'); setMealPickerOpen(false); }}
+                >
+                  <Plus className="h-4 w-4 mr-1" /> Add custom meal charge
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Live Invoice Preview */}
       <Card>

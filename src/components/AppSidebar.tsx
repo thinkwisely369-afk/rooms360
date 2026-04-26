@@ -1,4 +1,4 @@
-import { Building2, LayoutDashboard, BedDouble, CalendarDays, Users, BarChart3, Sparkles, Moon, FileText, Hotel, Settings } from 'lucide-react';
+import { Building2, LayoutDashboard, BedDouble, CalendarDays, Users, BarChart3, Sparkles, Moon, FileText, Hotel, Settings, UtensilsCrossed } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -13,6 +13,7 @@ const navItems = [
   { title: 'Calendar', url: '/dashboard/calendar', icon: CalendarDays, roles: ['admin', 'frontdesk'] },
   { title: 'Guests', url: '/dashboard/guests', icon: Users, roles: ['admin', 'frontdesk'] },
   { title: 'Invoice Builder', url: '/dashboard/invoice', icon: FileText, roles: ['admin', 'frontdesk'] },
+  { title: 'Meal Plans', url: '/dashboard/meal-plans', icon: UtensilsCrossed, roles: ['admin'] },
   { title: 'Housekeeping', url: '/dashboard/housekeeping', icon: Sparkles, roles: ['admin', 'frontdesk'] },
   { title: 'Night Audit', url: '/dashboard/night-audit', icon: Moon, roles: ['admin'] },
   { title: 'Analytics', url: '/dashboard/analytics', icon: BarChart3, roles: ['admin'] },

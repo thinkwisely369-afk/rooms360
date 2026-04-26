@@ -17,6 +17,7 @@ import SettingsPage from "./pages/SettingsPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import HousekeepingPage from "./pages/HousekeepingPage";
 import NightAuditPage from "./pages/NightAuditPage";
+import MealPlansPage from "./pages/MealPlansPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="night-audit" element={<NightAuditPage />} />
               <Route path="admin/hotels" element={<AdminHotelsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="meal-plans" element={<MealPlansPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

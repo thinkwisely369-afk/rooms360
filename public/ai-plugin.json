@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_model": "rooms360_hms",
+  "name_for_human": "Rooms360 Hotel Management System",
+  "description_for_model": "Rooms360 is a comprehensive hotel management platform for managing rooms, bookings, guests, and analytics.",
+  "description_for_human": "Access Rooms360 to manage your hotel operations, track analytics, and handle bookings efficiently.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://hms.rooms360.lk/openapi.yaml"
+  },
+  "logo_url": "https://hms.rooms360.lk/logo.svg",
+  "contact_email": "support@rooms360.lk",
+  "legal_info_url": "https://hms.rooms360.lk/legal"
+}

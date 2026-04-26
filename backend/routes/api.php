@@ -10,6 +10,7 @@ use App\Http\Controllers\RoomController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\MealPlanController;
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
@@ -62,6 +63,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/reservations', [BookingController::class, 'store']);
     Route::get('/guests', [GuestController::class, 'index']);
     Route::get('/analytics', [AnalyticsController::class, 'index']);
+
+    Route::get('/meal-plans', [MealPlanController::class, 'index']);
+    Route::post('/meal-plans', [MealPlanController::class, 'store']);
+    Route::put('/meal-plans/{mealPlan}', [MealPlanController::class, 'update']);
+    Route::delete('/meal-plans/{mealPlan}', [MealPlanController::class, 'destroy']);
 
     Route::get('/admin/hotels', [AdminController::class, 'hotels']);
     Route::get('/admin/pending', [AdminController::class, 'pending']);
