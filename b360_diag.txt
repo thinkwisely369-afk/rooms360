@@ -1,0 +1,64 @@
+=== ls /home/b360lk/public_html/C:/ 2>&1
+$GetCurrent
+$Recycle.Bin
+
+=== ls /home/b360lk/lanka-ai-finder/src/components/ | sort
+AIChat.tsx
+AdvancedFilters.tsx
+AllCommissions.tsx
+BottomNav.tsx
+BusinessApproval.tsx
+BusinessCard.tsx
+BusinessCategorySelector.tsx
+BusinessList.tsx
+BusinessMap.tsx
+BusinessQRCode.tsx
+BusinessUpdateApproval.tsx
+CSVImportPreview.tsx
+CSVUpload.tsx
+Categories.tsx
+CityManagerAssignments.tsx
+CityManagerBusinesses.tsx
+CommissionCalculator.tsx
+CommissionRatesDisplay.tsx
+ContactForm.tsx
+DistrictManagerAssignments.tsx
+EarningsSummary.tsx
+ErrorBoundary.tsx
+Footer.tsx
+Hero.tsx
+ImageGallery.tsx
+ImageUpload.tsx
+NavBar.tsx
+PasswordStrength.tsx
+PaymentHistory.tsx
+PaymentVerification.tsx
+ReferralDashboard.tsx
+ReferralLink.tsx
+ReviewForm.tsx
+ReviewsList.tsx
+SalesmanAssignments.tsx
+SalesmanReferrals.tsx
+UserReferrals.tsx
+WalletDisplay.tsx
+WithdrawalManagement.tsx
+ui
+
+=== md5sum /home/b360lk/public_html/index.html
+73c67b5a8c7d7fcedf0c12ea7b01dfaf  /home/b360lk/public_html/index.html
+
+=== grep script /home/b360lk/public_html/index.html
+    <meta name="description" content="Discover and connect with businesses across Sri Lanka. Browse restaurants, shops, services and more by district and city. AI-powered search for faster results." />
+    <meta property="og:description" content="Discover and connect with businesses across Sri Lanka. Browse categories from food and dining to professional services with AI-powered search assistance." />
+    <meta name="twitter:description" content="Discover and connect with businesses across Sri Lanka. AI-powered search for restaurants, shops, services and more." />
+    <script type="application/ld+json">
+      "description": "Sri Lanka's AI-powered business directory. Discover local businesses across all districts and cities.",
+    </script>
+    <script type="module" crossorigin src="/assets/index-DjiHQ8pJ.js"></script>
+
+=== ls /home/b360lk/public_html/dist/ 2>/dev/null | head -5 || echo no_dis
+android-chrome-192x192.png
+android-chrome-512x512.png
+apple-touch-icon.png
+assets
+categories.csv

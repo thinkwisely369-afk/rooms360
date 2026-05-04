@@ -1,0 +1,345 @@
+=== cat /home/b360lk/lanka-backend/routes/api.php
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteUploadController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PackageController;
+use App\Http\Controllers\AgentController;
+use App\Http\Controllers\AffiliateController;
+use App\Http\Controllers\AffiliateLinkController;
+
+Route::get('/ping', function () {
+    return response()->json(['message' => 'pong', 'timestamp' => now()]);
+});
+
+// Agents
+Route::get('/v1/verify-agent', [AgentController::class, 'verifyAgent']);
+Route::get('/v1/verify-agent/{code}', [AgentController::class, 'verifyWithCode']);
+Route::post('/v1/affiliate/link', [AffiliateController::class, 'linkAffiliate'])->middleware('api.secret');
+Route::post('/v1/affiliate/sync', [AffiliateLinkController::class, 'store'])->middleware('bearer.token');
+
+// Packages
+Route::get('/packages', [PackageController::class, 'index']);
+Route::get('/packages/{value}', [PackageController::class, 'show']);
+
+// Businesses Read
+Route::get('/businesses', [BusinessController::class, 'index']);
+Route::get('/businesses/slug/{slug}', [BusinessController::class, 'getBySlug']);
+Route::get('/businesses/{id}', [BusinessController::class, 'show']);
+
+// Businesses Write
+Route::post('/businesses', [BusinessController::class, 'store']);
+Route::get('/businesses/{id}/images', function ($id) {
+    $images = \Illuminate\Support\Facades\DB::table('business_images')
+        ->where('business_id', $id)
+        ->orderBy('display_order')
+        ->get();
+    return response()->json($images);
+});
+Route::post('/businesses/{id}/images', [BusinessController::class, 'uploadImages']);
+Route::delete('/businesses/{id}/images/{imageId}', [BusinessController::class, 'deleteImage']);
+
+// Payment Proofs
+Route::post('/payment-proofs', [PaymentController::class, 'submitProof']);
+
+// Districts & Cities
+Route::get('/districts', function () {
+    return response()->json(\Illuminate\Support\Facades\DB::table('districts')->orderBy('name')->get());
+});
+
+Route::get('/cities', function (Request $request) {
+    $query = \Illuminate\Support\Facades\DB::table('cities')->orderBy('name');
+    if ($request->has('district_id') && $request->district_id) {
+        $query->where('district_id', $request->district_id);
+    }
+    return response()->json($query->get());
+});
+
+// Categories
+Route::get('/categories', function () {
+    return response()->json(\Illuminate\Support\Facades\DB::table('business_categories')->orderBy('label')->get());
+});
+
+// Reviews
+Route::get('/reviews', [\App\Http\Controllers\ReviewController::class, 'index']);
+Route::post('/reviews', [\App\Http\Controllers\ReviewController::class, 'store']);
+
+// Referral lookup (public) — checks member_id in user_roles OR business_code
+Route::get('/referral/lookup/{code}', function ($code) {
+    $DB = \Illuminate\Support\Facades\DB::class;
+
+    // 1. Check Supabase user_roles.member_id (authoritative source for staff IDs)
+    $supabaseUrl = 'https://jxcbtltmpkjnvyntujee.supabase.co';
+    $supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4Y2J0bHRtcGtqbnZ5bnR1amVlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEwNTkxODYsImV4cCI6MjA3NjYzNTE4Nn0.arAxhjwKbgy9QbSxjxCYlCBXTfIrHzx6if8u7occyQo';
+    $ch = curl_init($supabaseUrl . '/rest/v1/user_roles?member_id=eq.' . urlencode($code) . '&select=user_id,role,member_id&limit=1');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => [
+            'apikey: ' . $supabaseKey,
+            'Authorization: Bearer ' . $supabaseKey,
+        ],
+        CURLOPT_TIMEOUT => 5,
+    ]);
+    $supabaseRes = curl_exec($ch);
+    curl_close($ch);
+    $supabaseRoles = json_decode($supabaseRes, true);
+
+    if (!empty($supabaseRoles)) {
+        $userId = $supabaseRoles[0]['user_id'];
+        $profile = \Illuminate\Support\Facades\DB::table('profiles')->where('id', $userId)->first();
+        $name = $profile?->full_name ?: 'Member';
+        return response()->json(['valid' => true, 'name' => $name]);
+    }
+
+    // 2. Check MySQL user_roles.member_id (fallback)
+    $role = \Illuminate\Support\Facades\DB::table('user_roles')
+        ->where('member_id', $code)
+        ->first();
+
+    if ($role) {
+        $user = \Illuminate\Support\Facades\DB::table('users')->where('id', $role->user_id)->first();
+        $profile = \Illuminate\Support\Facades\DB::table('profiles')->where('id', $role->user_id)->first();
+        $name = $profile?->full_name ?: $user?->name ?: 'Member';
+        return response()->json(['valid' => true, 'name' => $name]);
+    }
+
+    // 2. Fall back to business_code
+    $business = \Illuminate\Support\Facades\DB::table('businesses')
+        ->where('business_code', strtoupper($code))
+        ->whereIn('status', ['approved', 'pending_final_approval'])
+        ->select('business_code', 'name', 'user_id')
+        ->first();
+
+    if (!$business) {
+        return response()->json(['valid' => false, 'name' => null]);
+    }
+
+    $userName = null;
+    if ($business->user_id) {
+        $profile = \Illuminate\Support\Facades\DB::table('profiles')->where('id', $business->user_id)->first();
+        $user = \Illuminate\Support\Facades\DB::table('users')->where('id', $business->user_id)->first();
+        $userName = $profile?->full_name ?: $user?->name;
+    }
+
+    return response()->json([
+        'valid' => true,
+        'name' => $userName ?: $business->name,
+        'business_name' => $business->name,
+    ]);
+});
+
+// Sync member IDs from Supabase to MySQL (public POST — called by admin panel after fetching from Supabase)
+Route::post('/admin/sync-member-ids', function (\Illuminate\Http\Request $request) {
+    $items = $request->input('items', []);
+    if (!is_array($items) || empty($items)) {
+        return response()->json(['synced' => 0]);
+    }
+    $count = 0;
+    foreach ($items as $item) {
+        $userId = $item['user_id'] ?? null;
+        $memberId = (string)($item['member_id'] ?? '');
+        if (!$userId || !$memberId) continue;
+        $exists = \Illuminate\Support\Facades\DB::table('user_roles')->where('user_id', $userId)->exists();
+        if ($exists) {
+            \Illuminate\Support\Facades\DB::table('user_roles')
+                ->where('user_id', $userId)
+                ->update(['member_id' => $memberId, 'updated_at' => now()]);
+        } else {
+            \Illuminate\Support\Facades\DB::table('user_roles')->insert([
+                'user_id' => $userId,
+                'member_id' => $memberId,
+                'role' => $item['role'] ?? 'salesman',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+        $count++;
+    }
+    return response()->json(['synced' => $count]);
+});
+
+// Get business owner user IDs (used by admin master password reset)
+Route::get('/admin/business-owner-ids', function () {
+    $ids = \Illuminate\Support\Facades\DB::table('user_roles')
+        ->where('role', 'business_owner')
+        ->pluck('user_id');
+    return response()->json(['user_ids' => $ids]);
+});
+
+// Smart Search (public)
+Route::post('/smart-search', [\App\Http\Controllers\AdminController::class, 'smartSearch']);
+
+// Verified payment IDs (public - for business listing badges)
+Route::post('/payment-proofs/verified-ids', [\App\Http\Controllers\AdminController::class, 'getVerifiedPaymentIds']);
+
+// QuickSite
+Route::get('/quicksite/sites/shop/{shopName}', [SiteController::class, 'showByShopName']);
+
+Route::middleware('supabase.jwt')->group(function () {
+    Route::get('/quicksite/sites', [SiteController::class, 'index']);
+    Route::post('/quicksite/sites', [SiteController::class, 'store']);
+    Route::get('/quicksite/sites/{id}', [SiteController::class, 'show']);
+    Route::put('/quicksite/sites/{id}', [SiteController::class, 'update']);
+    Route::delete('/quicksite/sites/{id}', [SiteController::class, 'destroy']);
+    Route::patch('/quicksite/sites/{id}/publish', [SiteController::class, 'togglePublish']);
+    Route::post('/quicksite/upload', [SiteUploadController::class, 'upload']);
+
+    // Admin Routes
+    Route::get('/admin/businesses', [\App\Http\Controllers\AdminController::class, 'getPendingBusinesses']);
+    Route::get('/admin/owner-accounts', [\App\Http\Controllers\AdminController::class, 'getOwnerAccounts']);
+    Route::get('/admin/user-roles', [\App\Http\Controllers\AdminController::class, 'getAllUserRoles']);
+    Route::post('/admin/user-roles/assign', [\App\Http\Controllers\AdminController::class, 'assignRole']);
+    Route::post('/admin/user-roles/remove', [\App\Http\Controllers\AdminController::class, 'removeRole']);
+    Route::put('/admin/businesses/{id}/approve', [\App\Http\Controllers\AdminController::class, 'approveBusiness']);
+    Route::put('/admin/businesses/{id}/reject', [\App\Http\Controllers\AdminController::class, 'rejectBusiness']);
+    Route::put('/admin/businesses/{id}/convert-to-agent', [\App\Http\Controllers\AdminController::class, 'convertToAgent']);
+    Route::delete('/admin/businesses/{id}', [\App\Http\Controllers\AdminController::class, 'deleteBusiness']);
+    Route::put('/admin/businesses/{id}', [\App\Http\Controllers\AdminController::class, 'updateBusiness']);
+    Route::put('/admin/businesses/{id}/upgrade-package', [\App\Http\Controllers\AdminController::class, 'upgradePackageAdmin']);
+
+
+    Route::get('/admin/payment-proofs', [\App\Http\Controllers\AdminController::class, 'getPaymentProofs']);
+    Route::put('/admin/payment-proofs/{id}/verify', [\App\Http\Controllers\AdminController::class, 'verifyPayment']);
+    Route::put('/admin/payment-proofs/{id}/reject', [\App\Http\Controllers\AdminController::class, 'rejectPayment']);
+
+    // Salesman
+    Route::get('/salesman/businesses', [\App\Http\Controllers\AdminController::class, 'getSalesmanBusinesses']);
+
+    // Business Owner
+    Route::get('/business-owner/business', [\App\Http\Controllers\AdminController::class, 'getMyBusiness']);
+    Route::get('/business-owner/businesses', [\App\Http\Controllers\AdminController::class, 'getMyBusinesses']);
+    Route::put('/business-owner/businesses/{id}', [\App\Http\Controllers\AdminController::class, 'updateMyBusiness']);
+    Route::delete('/business-owner/businesses/{id}', [\App\Http\Controllers\AdminController::class, 'deleteMyBusiness']);
+    Route::get('/business-owner/updates', [\App\Http\Controllers\AdminController::class, 'getMyBusinessUpdates']);
+    Route::get('/business-owner/payment-history', [\App\Http\Controllers\AdminController::class, 'getMyPaymentHistory']);
+
+    // Member ID
+    Route::get('/member-id', [\App\Http\Controllers\AdminController::class, 'getMemberId']);
+
+    // District Manager Assignments
+    Route::get('/district-manager-assignments', [\App\Http\Controllers\AdminController::class, 'getDistrictManagerAssignments']);
+    Route::post('/district-manager-assignments', [\App\Http\Controllers\AdminController::class, 'assignDistrict']);
+    Route::delete('/district-manager-assignments/{id}', [\App\Http\Controllers\AdminController::class, 'removeDistrictAssignment']);
+
+    // City Manager Assignments
+    Route::get('/city-manager-assignments', [\App\Http\Controllers\AdminController::class, 'getCityManagerAssignments']);
+    Route::post('/city-manager-assignments', [\App\Http\Controllers\AdminController::class, 'assignCity']);
+    Route::delete('/city-manager-assignments/{id}', [\App\Http\Controllers\AdminController::class, 'removeCityAssignment']);
+
+    // Salesman Assignments
+    Route::get('/salesman-assignments', [\App\Http\Controllers\AdminController::class, 'getSalesmanAssignments']);
+    Route::post('/salesman-assignments', [\App\Http\Controllers\AdminController::class, 'assignSalesman']);
+    Route::delete('/salesman-assignments/{id}', [\App\Http\Controllers\AdminController::class, 'removeSalesmanAssignment']);
+
+    // Contact Messages
+    Route::post('/contact-messages', [\App\Http\Controllers\AdminController::class, 'submitContactMessage']);
+
+    // Track referral
+    Route::post('/referral/track', [\App\Http\Controllers\AdminController::class, 'trackReferral']);
+
+    // Profile
+    Route::get('/profile', [\App\Http\Controllers\AdminController::class, 'getMyProfile']);
+    Route::put('/profile', [\App\Http\Controllers\AdminController::class, 'updateMyProfile']);
+    Route::post('/profile/photo', [\App\Http\Controllers\AdminController::class, 'uploadProfilePhoto']);
+    Route::delete('/profile/photo', [\App\Http\Controllers\AdminController::class, 'removeProfilePhoto']);
+
+    // Category management
+    Route::get('/admin/category-stats', [\App\Http\Controllers\AdminController::class, 'getCategoryStats']);
+    Route::delete('/admin/categories', [\App\Http\Controllers\AdminController::class, 'clearCategories']);
+    Route::post('/admin/import-categories', [\App\Http\Controllers\AdminController::class, 'importCategories']);
+
+    // Staff Directory
+    Route::get('/staff-directory', [\App\Http\Controllers\AdminController::class, 'getStaffDirectory']);
+
+    // User Referrals
+    Route::get('/user-referrals', [\App\Http\Controllers\AdminController::class, 'getUserReferrals']);
+
+    // Business Owner Credentials
+    Route::post('/admin/businesses/lookup-by-code', [\App\Http\Controllers\AdminController::class, 'lookupBusinessByCode']);
+    Route::post('/admin/business-owner/create', [\App\Http\Controllers\AdminController::class, 'createBusinessOwnerAccount']);
+    Route::put('/admin/business-owner/reset-password', [\App\Http\Controllers\AdminController::class, 'resetBusinessOwnerPassword']);
+    Route::put('/admin/business-owner/update-email', [\App\Http\Controllers\AdminController::class, 'updateBusinessOwnerEmail']);
+
+    // Commission Calculator
+    Route::get('/admin/approved-businesses-list', [\App\Http\Controllers\AdminController::class, 'getApprovedBusinessesList']);
+    Route::post('/admin/calculate-commissions', [\App\Http\Controllers\AdminController::class, 'calculateCommissions']);
+
+    // CSV Import
+    Route::post('/admin/import-csv-businesses', [\App\Http\Controllers\AdminController::class, 'importCsvBusinesses']);
+
+    // AI Chat
+    Route::post('/chat', [\App\Http\Controllers\AdminController::class, 'chat']);
+});
+
+
+
+
+// Rooms360 Booking Webhook
+Route::post('/v1/webhooks/commissions', [\App\Http\Controllers\Api\V1\WebhookController::class, 'handleAdvancedBooking']);
+
+
+=== cat /home/b360lk/lanka-backend/app/Http/Controllers/AgentController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
+
+class AgentController extends Controller
+{
+    public function verifyAgent(Request $request): JsonResponse
+    {
+        $agentCode = $request->query('agent_code');
+        if (!$agentCode) {
+            return response()->json(['status' => 'error', 'message' => 'agent_code parameter is required'], 400);
+        }
+        return $this->lookupAgent($agentCode);
+    }
+
+    public function verifyWithCode(string $code): JsonResponse
+    {
+        return $this->lookupAgent($code);
+    }
+
+    private function lookupAgent(string $code): JsonResponse
+    {
+        // member_id in user_roles is the agent code
+        $role = DB::table('user_roles')
+            ->where('member_id', $code)
+            ->where('is_active', 1)
+            ->whereIn('role', ['salesman', 'district_manager', 'city_manager', 'admin'])
+            ->first();
+
+        if (!$role) {
+            return response()->json(['status' => 'error', 'message' => 'cannot find an agent'], 404);
+        }
+
+        $profile = DB::table('profiles')->where('id', $role->user_id)->first();
+        $name = $profile?->full_name ?? 'Unknown Agent';
+
+        return response()->json([
+            'status'     => 'found',
+            'agent_name' => $name,
+        ]);
+    }
+}
+
+
+=== grep -E "SUPABASE|B360_API" /home/b360lk/lanka-backend/.env
+SUPABASE_JWT_SECRET=
+B360_API_TOKEN=3fce92bae4c643e112359ae4cf445148f38e0de4606f51efe78555a1cc082440
+
+
+=== ls /home/b360lk/lanka-backend/app/Http/Middleware/
+ApiKeyMiddleware.php
+ApiSecretMiddleware.php
+BearerTokenMiddleware.php
+SupabaseJwtMiddleware.php
+

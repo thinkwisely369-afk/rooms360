@@ -1,0 +1,21 @@
+=== users schema
+Field	Type	Null	Key	Default	Extra
+id	bigint(20) unsigned	NO	PRI	NULL	auto_increment
+property_id	bigint(20) unsigned	YES		NULL	
+name	varchar(255)	NO		NULL	
+email	varchar(255)	NO	UNI	NULL	
+email_verified_at	timestamp	YES		NULL	
+password	varchar(255)	NO		NULL	
+role	enum('admin','manager','receptionist','hotel_owner')	YES		receptionist	
+remember_token	varchar(100)	YES		NULL	
+created_at	timestamp	YES		NULL	
+updated_at	timestamp	YES		NULL	
+
+
+=== all properties
+id	name	email	status	registration_id	b360_agent_code
+6	Grand Palace Hotel	smartideas.lk@gmail.com	pending	DX052	NULL
+5	Mail Test 2	smartideas.lk@gmail.com	pending	DSU41	NULL
+4	Mail Test Hotel	smartideas.lk@gmail.com	pending	FE136	NULL
+3	Loku Adi	smartideas.lk@gmail.com	approved	HIR69	NULL
+2	Test Hotel	testowner@example.com	pending	QBC68	NULL

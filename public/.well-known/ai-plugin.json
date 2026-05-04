@@ -1,0 +1,18 @@
+{
+  "schema_version": "v1",
+  "name_for_model": "Rooms360",
+  "name_for_human": "Rooms360 — Private Short-Stays in Sri Lanka",
+  "description_for_model": "Rooms360 is a platform for booking premium, private short-stays across Sri Lanka. It provides discreet, instant, and comfortable accommodations. It allows users to search by location, price, and privacy features.",
+  "description_for_human": "Book premium, private short-stays across Sri Lanka with Rooms360. Discreet, instant, and comfortable.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://rooms360.lk/openapi.yaml",
+    "is_user_authenticated": false
+  },
+  "logo_url": "https://rooms360.lk/Room-360-logo.png",
+  "contact_email": "support@rooms360.lk",
+  "legal_info_url": "https://rooms360.lk/legal"
+}

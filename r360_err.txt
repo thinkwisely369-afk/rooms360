@@ -1,0 +1,4 @@
+"} 
+[2026-04-28 02:42:54] production.ERROR: This password does not use the Bcrypt algorithm. {"exception":"[object] (RuntimeException(code: 0): This password does not use the Bcrypt algorithm. at /home/rooms360/domains/rooms360.lk/public_html/api/vendor/laravel/framework/src/Illuminate/Hashing/BcryptHasher.php:76)
+[stacktrace]
+"} 

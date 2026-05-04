@@ -1,0 +1,27 @@
+=== rm /home/b360lk/lanka-backend/storage/logs/commissions.log 2
+cleared
+
+
+=== php /home/b360lk/lanka-backend/artisan app:generate-agent-re
+PHP Warning:  Module "dom" is already loaded in Unknown on line 0
+PHP Warning:  Module "PDO" is already loaded in Unknown on line 0
+PHP Warning:  Module "pdo_mysql" is already loaded in Unknown on line 0
+Period: April 2026 (2026-04-01 ? 2026-04-30)
++------------+---------+----------+---------------------+------------------+------+---------+
+| Agent Code | Name    | Bookings | Booking Total (LKR) | Commission (LKR) | Paid | Pending |
++------------+---------+----------+---------------------+------------------+------+---------+
+| 17877      | Unknown | 1        | 5,000.00            | 500.00           | 0.00 | 500.00  |
++------------+---------+----------+---------------------+------------------+------+---------+
+Logged to storage/logs/commissions.log (1 agent(s))
+
+
+=== cat /home/b360lk/lanka-backend/storage/logs/commissions.log
+========================================================================
+AGENT COMMISSION REPORT ? APRIL 2026
+Generated : 2026-04-26 21:01:31 UTC
+Period    : 2026-04-01 to 2026-04-30
+------------------------------------------------------------------------
+  17877         Unknown                         1 booking(s)  LKR     500.00  [paid: 0.00 | pending: 500.00]
+------------------------------------------------------------------------
+  TOTAL  1 agent(s), 1 booking(s),  LKR 500.00  [paid: 0.00 | pending: 500.00]
+========================================================================

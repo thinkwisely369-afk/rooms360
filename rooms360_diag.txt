@@ -1,0 +1,46 @@
+=== curl -s -o /dev/null -w "%{http_code}" https://rooms360.lk/api/public/api/ping 2
+404
+=== curl -s -X POST https://rooms360.lk/api/public/api/login -H "Content-Type: appli
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="refresh" content="0;url='https://rooms360.lk/api/public'" />
+
+        <title>Redirecting to https://rooms360.lk/api/public</title>
+    </head>
+    <body>
+        Redirecting to <a href="https://rooms360.lk/api/public">https://rooms360.lk/api/public</a>.
+    </body>
+</html>
+=== tail -50 /home/rooms360/public_html/api/storage/logs/laravel.log 2>/dev/null | g
+#14 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Application.php(1117): Illuminate/Console/Command->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#15 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Application.php(356): Symfony/Component/Console/Application->doRunCommand(Object(Laravel/Tinker/Console/TinkerCommand), Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#16 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Application.php(195): Symfony/Component/Console/Application->doRun(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#17 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony/Component/Console/Application->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#18 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#19 E:/projects/staysync-pro-main/staysync-pro-main/api/artisan(16): Illuminate/Foundation/Application->handleCommand(Object(Symfony/Component/Console/Input/ArgvInput))
+#20 {main}
+"} 
+#0 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/psy/psysh/src/CodeCleaner.php(657): Psy/Exception/ParseErrorException::fromParseError(Object(PhpParser/Error))
+#1 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/psy/psysh/src/CodeCleaner.php(273): Psy/CodeCleaner->parse('<?php  = Schema...', false)
+#2 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/psy/psysh/src/Shell.php(1358): Psy/CodeCleaner->clean(Array, false)
+#3 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/psy/psysh/src/Shell.php(1465): Psy/Shell->appendCode(' = Schema::getC...', true, false)
+#4 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/psy/psysh/src/Shell.php(2173): Psy/Shell->setCode(' = Schema::getC...', true)
+#5 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/tinker/src/Console/TinkerCommand.php(77): Psy/Shell->execute(' = Schema::getC...')
+#6 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(36): Laravel/Tinker/Console/TinkerCommand->handle()
+#7 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Container/Util.php(43): Illuminate/Container/BoundMethod::Illuminate/Container/{closure}()
+#8 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(95): Illuminate/Container/Util::unwrapIfClosure(Object(Closure))
+#9 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php(35): Illuminate/Container/BoundMethod::callBoundMethod(Object(Illuminate/Foundation/Application), Array, Object(Closure))
+#10 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Container/Container.php(696): Illuminate/Container/BoundMethod::call(Object(Illuminate/Foundation/Application), Array, Array, NULL)
+#11 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Console/Command.php(213): Illuminate/Container/Container->call(Array)
+#12 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Command/Command.php(341): Illuminate/Console/Command->execute(Object(Symfony/Component/Console/Input/ArgvInput), Object(Illuminate/Console/OutputStyle))
+#13 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Console/Command.php(182): Symfony/Component/Console/Command/Command->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Illuminate/Console/OutputStyle))
+#14 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Application.php(1117): Illuminate/Console/Command->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#15 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Application.php(356): Symfony/Component/Console/Application->doRunCommand(Object(Laravel/Tinker/Console/TinkerCommand), Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#16 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/symfony/console/Application.php(195): Symfony/Component/Console/Application->doRun(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#17 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Foundation/Console/Kernel.php(198): Symfony/Component/Console/Application->run(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#18 E:/projects/staysync-pro-main/staysync-pro-main/api/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(1235): Illuminate/Foundation/Console/Kernel->handle(Object(Symfony/Component/Console/Input/ArgvInput), Object(Symfony/Component/Console/Output/ConsoleOutput))
+#19 E:/projects/staysync-pro-main/staysync-pro-main/api/artisan(16): Illuminate/Foundation/Application->handleCommand(Object(Symfony/Component/Console/Input/ArgvInput))
+#20 {main}
+"} 

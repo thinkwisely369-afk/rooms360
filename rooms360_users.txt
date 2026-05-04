@@ -1,0 +1,14 @@
+=== user count
+total_users
+3
+
+
+=== search thinkwisely/b360 rooms360
+(empty)
+
+=== search b360 profiles
+(empty)ERROR 1054 (42S22) at line 1: Unknown column 'email' in 'field list'
+
+
+=== b360 user roles
+(empty)ERROR 1054 (42S22) at line 1: Unknown column 'p.email' in 'field list'

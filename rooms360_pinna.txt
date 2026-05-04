@@ -1,0 +1,99 @@
+=== pinna regency property
+(empty)ERROR 1054 (42S22) at line 1: Unknown column 'owner_email' in 'field list'
+
+
+=== recent properties
+(empty)ERROR 1054 (42S22) at line 1: Unknown column 'owner_email' in 'field list'
+
+
+=== properties schema
+Field	Type	Null	Key	Default	Extra
+id	bigint(20) unsigned	NO	PRI	NULL	auto_increment
+name	varchar(255)	NO		NULL	
+address	varchar(255)	NO		NULL	
+registration_info	varchar(255)	YES		NULL	
+status	varchar(255)	NO		pending	
+service_charge_pct	decimal(5,2)	NO		10.00	
+tourism_levy_pct	decimal(5,2)	NO		1.00	
+created_at	timestamp	YES		NULL	
+updated_at	timestamp	YES		NULL	
+registration_id	varchar(255)	YES	UNI	NULL	
+owner_name	varchar(255)	YES		NULL	
+email	varchar(255)	YES		NULL	
+phone	varchar(255)	YES		NULL	
+city	varchar(255)	YES		NULL	
+district	varchar(255)	YES		NULL	
+description	text	YES		NULL	
+ac_rooms	int(11)	NO		0	
+non_ac_rooms	int(11)	NO		0	
+total_rooms	int(11)	NO		0	
+main_image	varchar(255)	YES		NULL	
+other_images	longtext	YES		NULL	
+gov_doc	varchar(255)	YES		NULL	
+quality_rating	decimal(3,2)	NO		0.00	
+b360_agent_code	varchar(255)	YES		NULL	
+privacy_badges	longtext	YES		NULL	
+
+
+=== store method
+54:    public function store(StorePropertyRequest $request)
+55-    {
+56-        Log::info('Property registration request received', $request->except(['mainImage', 'otherImages', 'govDoc']));
+57-
+58-        // 1. Process Images
+59-        $mainImagePath = $request->file('mainImage')->store('properties/main', 'public');
+60-        
+61-        $otherImagesPaths = [];
+62-        foreach ($request->file('otherImages') as $image) {
+63-            $otherImagesPaths[] = $image->store('properties/others', 'public');
+64-        }
+65-
+66-        $govDocPath = $request->file('govDoc')->store('properties/docs', 'local');
+67-
+68-        // 2. Generate Unique Registration ID (3 letters + 2 numbers)
+69-        $registrationId = $this->generateUniqueId();
+70-
+71-        // 3. Create Property
+72-        $property = Property::create([
+73-            'registration_id' => $registrationId,
+74-            'name' => $request->hotelName,
+75-            'owner_name' => $request->ownerName,
+76-            'email' => $request->email,
+77-            'phone' => $request->phone,
+78-            'address' => $request->address,
+79-            'city' => $request->city,
+80-            'district' => $request->district,
+81-            'ac_rooms' => $request->acRooms,
+82-            'non_ac_rooms' => $request->nonAcRooms,
+83-            'total_rooms' => $request->acRooms + $request->nonAcRooms,
+84-            'description' => $request->description,
+85-            'main_image' => $mainImagePath,
+86-            'other_images' => $otherImagesPaths,
+87-            'gov_doc' => $govDocPath,
+88-            'quality_rating' => $request->quality_rating ?? 0,
+89-            'b360_agent_code' => $request->agentCode,
+90-            'privacy_badges' => $request->privacyBadges ?? [],
+91-            'status' => 'pending',
+92-        ]);
+93-
+94-        // 4. Create User Account
+95-        $tempPassword = Str::random(10);
+96-        $user = User::where('email', $request->email)->first();
+97-
+98-        if (!$user) {
+99-            $user = User::create([
+100-                'name' => $request->ownerName,
+101-                'email' => $request->email,
+102-                'password' => Hash::make($tempPassword),
+103-                'role' => 'hotel_owner',
+104-                'property_id' => $property->id,
+105-            ]);
+106-        } else {
+107-            $user->update([
+108-                'role' => 'hotel_owner',
+109-                'property_id' => $property->id,
+110-            ]);
+111-            // If user exists, we might not want to reset password, 
+112-            // but the request says "create a User Account... notify them with credentials"
+113-            // For now, I'll reset it if they are becoming a hotel owner for the first time or reuse if relevant.
+114-            // But let's assume if they already exist, we send the new temp password anyway or keep existing if they are already owner.

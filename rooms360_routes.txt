@@ -1,0 +1,71 @@
+=== API URLs in bundle
+/home/rooms360/public_html/assets/index-B8Ems2M7.js:rooms360.lk/api/public/api
+/home/rooms360/public_html/assets/index-B8Ems2M7.js:rooms360.lk/api/public/api/login
+/home/rooms360/public_html/assets/index-B8Ems2M7.js:rooms360.lk/api/public/api/properties/register
+/home/rooms360/public_html/assets/index-B8Ems2M7.js:rooms360.lk/api/public/api/verify-agent/${c.agentCode}`),j=await de.json();de.ok&&j.agent_name?(T(j.agent_name),N(!0),e({title:
+/home/rooms360/public_html/assets/index-CDtK886g.js:rooms360.lk/api/public/api
+/home/rooms360/public_html/assets/index-CDtK886g.js:rooms360.lk/api/public/api/login
+/home/rooms360/public_html/assets/index-CDtK886g.js:rooms360.lk/api/public/api/properties/register
+/home/rooms360/public_html/assets/index-CDtK886g.js:rooms360.lk/api/public/api/verify-agent/${c.agentCode}`),j=await de.json();de.ok&&j.agent_name?(T(j.agent_name),N(!0),e({title:
+
+
+=== API routes
+13:Route::get('/login', fn() => response()->json(['message' => 'Unauthenticated.'], 401))->name('login');
+14:Route::post('/login', [AuthController::class, 'login']);
+15:Route::get('/properties', [PropertyController::class, 'index']);
+16:Route::post('/properties/register', [PropertyController::class, 'store']);
+17:Route::get('/verify-agent/{agentCode}', [PropertyController::class, 'verifyAgent']);
+18:Route::get('/properties/{id}/reviews', [ReviewController::class, 'index']);
+19:Route::post('/properties/{id}/reviews', [ReviewController::class, 'store']);
+21:Route::middleware('auth:sanctum')->group(function () {
+22:    Route::post('/logout', [AuthController::class, 'logout']);
+23:    Route::get('/user', function (Request $request) {
+28:    Route::prefix('admin')->group(function () {
+29:        Route::get('/user', function (Request $request) {
+32:        Route::get('/properties/pending', [AdminController::class, 'getPendingProperties']);
+33:        Route::post('/properties/{id}/approve', [AdminController::class, 'approveProperty']);
+34:        Route::post('/properties/{id}/reject', [AdminController::class, 'rejectProperty']);
+35:        Route::delete('/properties/{id}', [AdminController::class, 'deleteProperty']);
+36:        Route::get('/properties', [AdminController::class, 'getAllProperties']);
+39:    Route::apiResource('rooms', RoomController::class);
+40:    Route::apiResource('bookings', BookingController::class);
+41:    Route::apiResource('guests', GuestController::class);
+42:    Route::apiResource('properties', PropertyController::class)->only(['show', 'update', 'destroy']);
+
+
+=== .htaccess
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+
+=== Laravel errors
+[2026-04-21 03:02:46] local.ERROR: Command "sanctum:install" is not defined.
+    sanctum:prune-expired {"exception":"[object] (Symfony\\Component\\Console\\Exception\\CommandNotFoundException(code: 0): Command \"sanctum:install\" is not defined.
+[2026-04-23 05:51:39] local.ERROR: There are no commands defined in the "make:all" namespace.
+    make {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"make:all\" namespace.
+[2026-04-23 06:15:16] local.ERROR: Command "config:get" is not defined.
+    queue:forget {"exception":"[object] (Symfony\\Component\\Console\\Exception\\CommandNotFoundException(code: 0): Command \"config:get\" is not defined.
+[2026-04-24 02:43:36] production.ERROR: B360 Agent Verification Error: cURL error 6: Could not resolve host: b360.example.com (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://b360.example.com/api/v1/verify-agent/TEST123  

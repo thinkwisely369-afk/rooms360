@@ -1,0 +1,5 @@
+=== all 3 users
+id	email	name	role
+1	admin@staysync.com	Admin User	admin
+2	testowner@example.com	Test Owner	hotel_owner
+3	smartideas.lk@gmail.com	darmapala	hotel_owner

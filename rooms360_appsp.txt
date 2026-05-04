@@ -1,0 +1,38 @@
+=== cat /home/rooms360/public_html/api/app/Providers/AppServiceProvider.php
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        \App\Models\Property::observe(\App\Observers\PropertyObserver::class);
+    }
+}
+
+=== ls /home/rooms360/public_html/api/app/Observers/ 2>/dev/null || echo no_observer
+PropertyObserver.php
+
+=== ls /home/rooms360/public_html/api/app/Features/ 2>/dev/null || echo no_features_
+no_features_dir
+
+=== php /home/rooms360/public_html/api/artisan route:list --compact 2>&1 | tail -10
+PHP Warning:  Module "dom" is already loaded in Unknown on line 0
+PHP Warning:  Module "PDO" is already loaded in Unknown on line 0
+PHP Warning:  Module "pdo_mysql" is already loaded in Unknown on line 0
+
+                                          
+  The "--compact" option does not exist.  
+                                          
+
